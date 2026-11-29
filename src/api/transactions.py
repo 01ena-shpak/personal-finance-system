@@ -1,3 +1,5 @@
+"""Expose Transaction routes and validate list filters."""
+
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Header, Path, Request, Response, status
@@ -22,7 +24,6 @@ from src.api.contract import (
 )
 from src.services.transactions import TransactionService, TransactionValidationError
 
-
 router = APIRouter(tags=["Transactions"])
 
 Amount = Annotated[
@@ -34,6 +35,8 @@ PositiveId = Annotated[StrictInt, Field(ge=1)]
 
 
 class TransactionCreate(BaseModel):
+    """Represent the writable fields required to create a transaction."""
+
     model_config = ConfigDict(extra="forbid", strict=True)
 
     type: Literal["income", "expense"]
@@ -44,6 +47,8 @@ class TransactionCreate(BaseModel):
 
 
 class TransactionResponse(BaseModel):
+    """Represent a stored transaction enriched with its category name."""
+
     model_config = ConfigDict(extra="forbid", strict=True)
 
     id: int
@@ -56,6 +61,8 @@ class TransactionResponse(BaseModel):
 
 
 class TransactionPatch(BaseModel):
+    """Represent a partial update, allowing null only for the description."""
+
     model_config = ConfigDict(extra="forbid", strict=True)
 
     type: Literal["income", "expense"] | None = None
@@ -67,6 +74,10 @@ class TransactionPatch(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def require_property(cls, value: object) -> object:
+        """Require the patch to contain at least one property.
+
+        :raises ValueError: The patch has no properties.
+        """
         if isinstance(value, dict) and not value:
             raise ValueError("Patch повинен містити принаймні одне поле")
         return value
@@ -74,6 +85,10 @@ class TransactionPatch(BaseModel):
     @field_validator("type", "amount", "date", "category_id", mode="before")
     @classmethod
     def reject_null_except_description(cls, value: object) -> object:
+        """Reject explicit null for fields that cannot be cleared.
+
+        :raises ValueError: A non-nullable field is set to null.
+        """
         if value is None:
             raise ValueError("null дозволений лише для description")
         return value
@@ -82,6 +97,13 @@ class TransactionPatch(BaseModel):
 def transaction_filters(
     request: Request,
 ) -> tuple[str | None, int | None, str | None, str | None, str | None]:
+    """Validate query parameters and normalize the optional description search.
+
+    :param request: Request containing the list operation's query parameters.
+    :return: Type, category ID, start date, end date and trimmed search, in order.
+    :raises TransactionValidationError: An unknown, repeated or invalid parameter
+        is present. The service validates date bounds separately.
+    """
     allowed = {"type", "category_id", "date_from", "date_to", "search"}
     for key in request.query_params:
         if key not in allowed:
@@ -123,13 +145,15 @@ def transaction_filters(
         search = raw_search.strip()
         if not search:
             raise TransactionValidationError(
-                "Параметр search після видалення крайніх пробілів не може бути порожнім.",
+                "Параметр search після видалення крайніх пробілів "
+                "не може бути порожнім.",
                 "search",
                 "non_blank",
             )
         if len(search) > 255:
             raise TransactionValidationError(
-                "Параметр search після видалення крайніх пробілів не може містити понад 255 символів.",
+                "Параметр search після видалення крайніх пробілів "
+                "не може містити понад 255 символів.",
                 "search",
                 "max_length_255",
             )
@@ -164,6 +188,7 @@ def create_transaction(
         Header(alias="X-Client-Local-Date"),
     ],
 ) -> TransactionResponse:
+    """Persist a transaction using the client's local date as the date limit."""
     service: TransactionService = request.app.state.transaction_service
     transaction = service.create(
         transaction_type=payload.type,
@@ -202,6 +227,7 @@ def create_transaction(
     },
 )
 def list_transactions(request: Request) -> list[TransactionResponse]:
+    """Return transactions matching all supplied filters and search criteria."""
     service: TransactionService = request.app.state.transaction_service
     transaction_type, category_id, date_from, date_to, search = transaction_filters(
         request
@@ -240,6 +266,7 @@ def update_transaction(
         Header(alias="X-Client-Local-Date"),
     ],
 ) -> TransactionResponse:
+    """Apply a partial update after validating the resulting transaction."""
     service: TransactionService = request.app.state.transaction_service
     transaction = service.update(
         transaction_id,
@@ -264,6 +291,7 @@ def delete_transaction(
     request: Request,
     transaction_id: Annotated[int, Path(ge=1)],
 ) -> Response:
+    """Permanently remove a transaction and return an empty response."""
     service: TransactionService = request.app.state.transaction_service
     service.delete(transaction_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

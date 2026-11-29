@@ -1,4 +1,6 @@
+import sqlite3
 from collections.abc import Iterator
+from contextlib import closing
 from pathlib import Path
 from uuid import uuid4
 
@@ -6,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from src.main import create_app
+from src.services.errors import DataReadError
 
 
 @pytest.fixture
@@ -19,6 +22,128 @@ def client() -> Iterator[TestClient]:
     finally:
         database_path.unlink(missing_ok=True)
         log_path.unlink(missing_ok=True)
+
+
+def test_create_category_reports_uniqueness_lookup_failure(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    initial = {"name": "Їжа", "type": "expense"}
+    assert client.post("/api/categories", json=initial).status_code == 201
+    before = client.get("/api/categories").json()
+    repository = client.app.state.category_service.repository
+
+    def fail_lookup(category_type: str, name_key: str) -> bool:
+        raise sqlite3.OperationalError("injected uniqueness lookup failure")
+
+    monkeypatch.setattr(repository, "exists_by_name_key", fail_lookup)
+    request_client = TestClient(client.app, raise_server_exceptions=False)
+    try:
+        response = request_client.post(
+            "/api/categories", json={"name": "Транспорт", "type": "expense"}
+        )
+    finally:
+        request_client.close()
+
+    assert response.status_code == 500
+    assert response.headers["content-type"] == "application/json"
+    assert_error_response(
+        response, expected_status=500, expected_code="DATA_READ_ERROR"
+    )
+    assert set(response.json()["error"]) == {"code", "message"}
+    assert "injected" not in response.text
+    assert client.get("/api/categories").json() == before
+
+
+def test_category_mutations_persist_after_app_restart() -> None:
+    database = Path.cwd() / f".category-test-{uuid4().hex}.sqlite3"
+    log = database.with_suffix(".log")
+    try:
+        with TestClient(create_app(database, log)) as client:
+            expected = []
+            for name in ("Їжа", "Транспорт", "Дозвілля"):
+                response = client.post(
+                    "/api/categories", json={"name": name, "type": "expense"}
+                )
+                assert response.status_code == 201
+                expected.append(response.json())
+            renamed = client.patch(
+                f"/api/categories/{expected[1]['id']}", json={"name": "Подорожі"}
+            )
+            assert renamed.status_code == 200
+            assert renamed.json() == {**expected[1], "name": "Подорожі"}
+            assert (
+                client.delete(f"/api/categories/{expected[2]['id']}").status_code == 204
+            )
+
+        with TestClient(create_app(database, log)) as restarted:
+            response = restarted.get("/api/categories")
+            assert response.status_code == 200
+            assert response.json() == [expected[0], renamed.json()]
+    finally:
+        database.unlink(missing_ok=True)
+        log.unlink(missing_ok=True)
+
+
+@pytest.mark.parametrize("method", ["POST", "PATCH", "DELETE"])
+def test_category_write_failure_rolls_back(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, method: str
+) -> None:
+    response = client.post("/api/categories", json={"name": "Їжа", "type": "expense"})
+    assert response.status_code == 201
+    original = response.json()
+    repository = client.app.state.category_service.repository
+    attempted = []
+
+    class FailingConnection(sqlite3.Connection):
+        def execute(self, sql, parameters=()):
+            cursor = super().execute(sql, parameters)
+            if sql.lstrip().startswith(("INSERT", "UPDATE", "DELETE")):
+                attempted.append(cursor.rowcount)
+                assert self.in_transaction
+                raise sqlite3.OperationalError("controlled failure after write")
+            return cursor
+
+    def connect():
+        connection = sqlite3.connect(
+            repository.database_path, factory=FailingConnection
+        )
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA foreign_keys = ON")
+        return connection
+
+    base = "/api/categories"
+    path = base if method == "POST" else f"{base}/{original['id']}"
+    payload = {"name": "Подорожі"}
+    if method == "POST":
+        payload["type"] = "expense"
+    with monkeypatch.context() as context:
+        context.setattr(repository, "connect", connect)
+        response = client.request(
+            method, path, json=None if method == "DELETE" else payload
+        )
+    assert attempted == [1]
+    assert_error_response(
+        response, expected_status=500, expected_code="DATA_WRITE_ERROR"
+    )
+    assert client.get(base).json() == [original]
+    with closing(sqlite3.connect(repository.database_path)) as connection:
+        assert connection.execute("PRAGMA integrity_check").fetchone() == ("ok",)
+
+
+def test_unreadable_database_fails_startup_without_changing_data() -> None:
+    database = Path.cwd() / f".category-test-{uuid4().hex}.sqlite3"
+    log = database.with_suffix(".log")
+    corrupt = b"not a sqlite database"
+    database.write_bytes(corrupt)
+    try:
+        with pytest.raises(DataReadError, match="неможливо прочитати"):
+            with TestClient(create_app(database, log)):
+                pytest.fail("The server must not start with unreadable data")
+        assert "неможливо прочитати" in log.read_text(encoding="utf-8")
+        assert database.read_bytes() == corrupt
+    finally:
+        database.unlink(missing_ok=True)
+        log.unlink(missing_ok=True)
 
 
 def unique_name(prefix: str = "Категорія") -> str:

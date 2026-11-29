@@ -1,3 +1,5 @@
+"""Expose the Category collection and mutation routes."""
+
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Path, Request, Response, status
@@ -16,11 +18,12 @@ from src.api.contract import (
 )
 from src.services.categories import CategoryService
 
-
 router = APIRouter(tags=["Categories"])
 
 
 class CategoryCreate(BaseModel):
+    """Represent the name and immutable type supplied on creation."""
+
     model_config = ConfigDict(extra="forbid")
 
     name: str
@@ -28,6 +31,8 @@ class CategoryCreate(BaseModel):
 
 
 class CategoryResponse(BaseModel):
+    """Represent a category with its assigned identifier."""
+
     model_config = ConfigDict(extra="forbid")
 
     id: int
@@ -36,6 +41,8 @@ class CategoryResponse(BaseModel):
 
 
 class CategoryPatch(BaseModel):
+    """Represent a rename request that leaves the category type intact."""
+
     model_config = ConfigDict(extra="forbid")
 
     name: str
@@ -56,6 +63,12 @@ class CategoryPatch(BaseModel):
     },
 )
 def create_category(payload: CategoryCreate, request: Request) -> CategoryResponse:
+    """Create a category and return its persisted representation.
+
+    :param payload: Name and type supplied by the client.
+    :param request: Request carrying the application-scoped service.
+    :return: The committed category.
+    """
     service: CategoryService = request.app.state.category_service
     category = service.create(payload.name, payload.type)
     return CategoryResponse(**category)
@@ -71,6 +84,7 @@ def create_category(payload: CategoryCreate, request: Request) -> CategoryRespon
     },
 )
 def list_categories(request: Request) -> list[CategoryResponse]:
+    """Return all stored categories, including an empty collection."""
     service: CategoryService = request.app.state.category_service
     return [CategoryResponse(**category) for category in service.list_all()]
 
@@ -94,6 +108,7 @@ def rename_category(
     request: Request,
     category_id: Annotated[int, Path(ge=1)],
 ) -> CategoryResponse:
+    """Rename a category while retaining its identifier and type."""
     service: CategoryService = request.app.state.category_service
     category = service.rename(category_id, payload.name)
     return CategoryResponse(**category)
@@ -115,6 +130,7 @@ def delete_category(
     request: Request,
     category_id: Annotated[int, Path(ge=1)],
 ) -> Response:
+    """Delete an unused category and return an empty response."""
     service: CategoryService = request.app.state.category_service
     service.delete(category_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

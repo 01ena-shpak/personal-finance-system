@@ -1,19 +1,26 @@
+"""Store categories and enforce type-scoped name uniqueness."""
+
+import sqlite3
 from contextlib import closing
 from pathlib import Path
-import sqlite3
 
 
 class CategoryRepository:
+    """Persist categories and maintain type-scoped name keys."""
+
     def __init__(self, database_path: Path) -> None:
+        """Bind the repository to a SQLite database file."""
         self.database_path = database_path
 
     def connect(self) -> sqlite3.Connection:
+        """Open a row-based SQLite connection with foreign keys enabled."""
         connection = sqlite3.connect(self.database_path)
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA foreign_keys = ON")
         return connection
 
     def initialize(self) -> None:
+        """Create the storage table if it does not exist."""
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self.connect()) as connection:
             with connection:
@@ -30,6 +37,7 @@ class CategoryRepository:
                 )
 
     def exists_by_name_key(self, category_type: str, name_key: str) -> bool:
+        """Check whether the normalized name is already used within a type."""
         with closing(self.connect()) as connection:
             row = connection.execute(
                 "SELECT 1 FROM categories WHERE type = ? AND name_key = ?",
@@ -38,6 +46,10 @@ class CategoryRepository:
         return row is not None
 
     def list_all(self) -> list[dict[str, object]]:
+        """Read categories in ascending ID order.
+
+        :raises sqlite3.Error: The read fails.
+        """
         with closing(self.connect()) as connection:
             rows = connection.execute(
                 "SELECT id, name, type FROM categories ORDER BY id"
@@ -45,6 +57,10 @@ class CategoryRepository:
         return [dict(row) for row in rows]
 
     def get_by_id(self, category_id: int) -> dict[str, object] | None:
+        """Look up a record by its immutable identifier.
+
+        :return: The matching record or None if it is absent.
+        """
         with closing(self.connect()) as connection:
             row = connection.execute(
                 "SELECT id, name, type FROM categories WHERE id = ?",
@@ -58,6 +74,7 @@ class CategoryRepository:
         category_type: str,
         name_key: str,
     ) -> bool:
+        """Check name uniqueness while excluding the category being renamed."""
         with closing(self.connect()) as connection:
             row = connection.execute(
                 """
@@ -74,6 +91,7 @@ class CategoryRepository:
         name: str,
         name_key: str,
     ) -> dict[str, object] | None:
+        """Change the name of an existing category without changing its identity."""
         with closing(self.connect()) as connection:
             with connection:
                 cursor = connection.execute(
@@ -89,6 +107,10 @@ class CategoryRepository:
         return dict(row) if row is not None else None
 
     def delete(self, category_id: int) -> bool:
+        """Remove the record identified by its immutable ID.
+
+        :return: Whether a record was deleted.
+        """
         with closing(self.connect()) as connection:
             with connection:
                 cursor = connection.execute(
@@ -98,6 +120,7 @@ class CategoryRepository:
         return cursor.rowcount > 0
 
     def create(self, name: str, name_key: str, category_type: str) -> dict[str, object]:
+        """Store a validated record and return the committed representation."""
         with closing(self.connect()) as connection:
             with connection:
                 cursor = connection.execute(

@@ -1,9 +1,13 @@
+"""Define shared API error models and response metadata."""
+
 from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class ApiErrorCode(str, Enum):
+    """Enumerate stable error codes exposed to API clients."""
+
     MALFORMED_JSON = "MALFORMED_JSON"
     RESOURCE_NOT_FOUND = "RESOURCE_NOT_FOUND"
     METHOD_NOT_ALLOWED = "METHOD_NOT_ALLOWED"
@@ -17,6 +21,8 @@ class ApiErrorCode(str, Enum):
 
 
 class ErrorDetail(BaseModel):
+    """Describe an API failure and its optional field-specific validation rule."""
+
     model_config = ConfigDict(
         extra="forbid",
         json_schema_extra={
@@ -41,6 +47,8 @@ class ErrorDetail(BaseModel):
 
 
 class ErrorResponse(BaseModel):
+    """Wrap the error detail in the API response envelope."""
+
     model_config = ConfigDict(extra="forbid")
 
     error: ErrorDetail
@@ -132,15 +140,11 @@ INTERNAL_SERVER_ERROR = {
 
 CATEGORY_CREATE_CONFLICT = {
     "model": ErrorResponse,
-    "description": (
-        "Назва Category конфліктує з наявною Category того самого типу"
-    ),
+    "description": ("Назва Category конфліктує з наявною Category того самого типу"),
 }
 CATEGORY_RENAME_CONFLICT = {
     "model": ErrorResponse,
-    "description": (
-        "Нова назва конфліктує з іншою Category того самого типу"
-    ),
+    "description": ("Нова назва конфліктує з іншою Category того самого типу"),
 }
 CATEGORY_IN_USE = {
     "model": ErrorResponse,

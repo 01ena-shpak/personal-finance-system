@@ -4,7 +4,6 @@ from urllib.parse import urlparse
 
 from src.main import app
 
-
 APPROVED_SPEC_PATH = Path(__file__).parents[1] / "spec" / "openapi.json"
 HTTP_METHODS = {"get", "post", "patch", "delete"}
 
@@ -14,7 +13,9 @@ def load_approved_spec() -> dict[str, object]:
         return json.load(spec_file)
 
 
-def resolve_local_ref(document: dict[str, object], value: dict[str, object]) -> dict[str, object]:
+def resolve_local_ref(
+    document: dict[str, object], value: dict[str, object]
+) -> dict[str, object]:
     if "$ref" not in value:
         return value
 
@@ -50,7 +51,9 @@ def test_generated_openapi_uses_error_response_for_all_errors() -> None:
     generated = app.openapi()
 
     for path, method, approved_operation in approved_operations():
-        for status_code, approved_response_ref in approved_operation["responses"].items():
+        for status_code, approved_response_ref in approved_operation[
+            "responses"
+        ].items():
             if int(status_code) < 400:
                 continue
             approved_response = resolve_local_ref(approved, approved_response_ref)
@@ -110,12 +113,8 @@ def test_generated_openapi_documents_search_validation_rules() -> None:
         for name, example in approved_examples.items()
         if name in {"blankSearch", "searchTooLong", "repeatedSearch"}
     }
-    actual_response = generated["paths"]["/api/transactions"]["get"]["responses"][
-        "422"
-    ]
-    actual_examples = actual_response["content"]["application/json"].get(
-        "examples", {}
-    )
+    actual_response = generated["paths"]["/api/transactions"]["get"]["responses"]["422"]
+    actual_examples = actual_response["content"]["application/json"].get("examples", {})
     actual_rules = {
         example["value"]["error"]["rule"] for example in actual_examples.values()
     }
