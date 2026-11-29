@@ -1,13 +1,15 @@
+import asyncio
 import json
 from datetime import date
 from pathlib import Path
+from unittest.mock import Mock
 from uuid import uuid4
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from src.client.__main__ import format_amount
+from src.client.__main__ import format_amount, main
 from src.client.api import ApiError, FinanceApi
 from src.main import create_app
 
@@ -114,6 +116,89 @@ def test_transport_error_is_reported_in_ukrainian():
 )
 def test_amount_input_is_normalized_without_rounding(entered, wire):
     assert format_amount(entered) == wire
+
+
+def build_filter_controls(monkeypatch, api):
+    page = Mock()
+    api.request.side_effect = lambda method, resource: (
+        []
+        if resource == "categories"
+        else {
+            "total_income": "0.00",
+            "total_expenses": "0.00",
+            "current_balance": "0.00",
+        }
+    )
+    monkeypatch.setattr("src.client.__main__.FinanceApi", lambda _: api)
+    asyncio.run(main(page))
+    _, _, notice, tabs = page.add.call_args.args
+    panel, _, records = tabs.tabs[0].content.controls
+    fields = panel.content.controls[1].controls
+    apply = panel.content.controls[2].controls[0].on_click
+    return page, notice, records, fields, apply
+
+
+def sample_transaction():
+    return {
+        "id": 1,
+        "type": "expense",
+        "category_id": 1,
+        "category_name": "Їжа",
+        "amount": "2.00",
+        "date": "2026-11-01",
+        "description": None,
+    }
+
+
+def test_invalid_date_range_keeps_last_applied_list(monkeypatch):
+    api = Mock()
+
+    def transactions(**filters):
+        if filters.get("date_from") == "2026-11-29":
+            raise ApiError("Початкова дата не може бути пізнішою за кінцеву.")
+        return [sample_transaction()]
+
+    api.transactions.side_effect = transactions
+    page, notice, records, (_, kind, _, start, end), apply = build_filter_controls(
+        monkeypatch, api
+    )
+    kind.value = "expense"
+    start.value, end.value = "2026-11-01", "2026-11-02"
+    asyncio.run(apply(None))
+    previous = records.controls[:]
+    start.value = "2026-11-29"
+    asyncio.run(apply(None))
+    assert records.controls == previous
+    assert notice.visible
+    assert "Початкова дата не може бути пізнішою" in notice.content.controls[1].value
+    header = page.add.call_args.args[0]
+    asyncio.run(header.content.controls[1].on_click(None))
+    assert api.transactions.call_args.kwargs["date_from"] == "2026-11-01"
+
+
+@pytest.mark.parametrize(
+    ("matching_database", "kind", "search", "expected", "calls"),
+    [
+        (False, "expense", "", "Транзакцій ще немає.", 2),
+        (True, "income", "", "Транзакцій за заданими умовами немає.", 2),
+        (False, "all", "   ", "Транзакцій ще немає.", 1),
+    ],
+)
+def test_empty_state_distinguishes_database_from_no_matches(
+    monkeypatch, matching_database, kind, search, expected, calls
+):
+    api = Mock()
+    api.transactions.side_effect = lambda **kwargs: (
+        [sample_transaction()] if matching_database and not any(kwargs.values()) else []
+    )
+    _, _, records, (search_field, kind_field, *_), apply = build_filter_controls(
+        monkeypatch, api
+    )
+    api.transactions.reset_mock()
+    kind_field.value, search_field.value = kind, search
+    asyncio.run(apply(None))
+    assert records.controls[0].content.controls[1].value == expected
+    assert api.transactions.call_count == calls
 
 
 def test_client_workflow_against_real_rest_app():

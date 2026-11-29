@@ -1,6 +1,7 @@
 """Assemble the FastAPI application and translate errors into API responses."""
 
 import logging
+import sqlite3
 from contextlib import asynccontextmanager
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
@@ -114,8 +115,15 @@ def create_app(
         file_handler.setFormatter(logging.Formatter(LOG_FORMAT))
         LOGGER.addHandler(file_handler)
         try:
-            category_repository.initialize()
-            transaction_repository.initialize()
+            try:
+                category_repository.initialize()
+                transaction_repository.initialize()
+            except sqlite3.Error as exception:
+                message = (
+                    "Не вдалося запустити сервер: збережені дані неможливо прочитати."
+                )
+                LOGGER.error(message)
+                raise DataReadError(message) from exception
             LOGGER.info("database_initialized")
             yield
         finally:

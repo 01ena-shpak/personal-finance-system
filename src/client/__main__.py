@@ -133,22 +133,35 @@ async def main(page: ft.Page) -> None:
             if not kind or item["type"] == kind
         ]
 
-    async def refresh_transactions() -> None:
+    async def refresh_transactions(
+        pending_filters: dict[str, str | None] | None = None,
+    ) -> None:
+        active = filters if pending_filters is None else pending_filters
+        has_unfiltered_rows = False
         try:
-            rows = await asyncio.to_thread(api.transactions, **filters)
+            rows = await asyncio.to_thread(api.transactions, **active)
+            if not rows and any(active.values()):
+                has_unfiltered_rows = bool(await asyncio.to_thread(api.transactions))
         except ApiError as exc:
-            transaction_list.controls = [_empty_state("Список транзакцій недоступний.")]
+            if pending_filters is None:
+                transaction_list.controls = [
+                    _empty_state("Список транзакцій недоступний.")
+                ]
             notice.value += f"Транзакції — {exc}\n"
             return
+        if pending_filters is not None:
+            filters.update(pending_filters)
         transaction_list.controls = [transaction_tile(row) for row in rows] or [
             _empty_state(
                 "Транзакцій за заданими умовами немає."
-                if any(filters.values())
+                if has_unfiltered_rows
                 else "Транзакцій ще немає."
             )
         ]
 
-    async def refresh_all() -> None:
+    async def refresh_all(
+        pending_filters: dict[str, str | None] | None = None,
+    ) -> None:
         notice.value = ""
         try:
             categories[:] = await asyncio.to_thread(api.request, "GET", "categories")
@@ -169,6 +182,8 @@ async def main(page: ft.Page) -> None:
                 for option in filter_category.options
             ):
                 filters["category_id"] = None
+            if pending_filters is not None and filter_category.value == "all":
+                pending_filters["category_id"] = None
         except ApiError as exc:
             category_list.controls = [_empty_state("Список категорій недоступний.")]
             notice.value += f"Категорії — {exc}\n"
@@ -179,7 +194,7 @@ async def main(page: ft.Page) -> None:
             notice.value += f"Фінансовий підсумок — {exc}\n"
         for key in summary_fields:
             summary_fields[key].value = f"{totals[key]} грн" if key in totals else "—"
-        await refresh_transactions()
+        await refresh_transactions(pending_filters)
         notice_panel.visible = bool(notice.value)
         page.update()
 
@@ -192,16 +207,16 @@ async def main(page: ft.Page) -> None:
         if busy.locked():
             return
         async with busy:
-            filters.update(
-                type=None if filter_type.value == "all" else filter_type.value,
-                category_id=(
+            pending_filters = {
+                "type": None if filter_type.value == "all" else filter_type.value,
+                "category_id": (
                     None if filter_category.value == "all" else filter_category.value
                 ),
-                date_from=date_from.value,
-                date_to=date_to.value,
-                search=search.value,
-            )
-            await refresh_all()
+                "date_from": date_from.value,
+                "date_to": date_to.value,
+                "search": search.value if (search.value or "").strip() else None,
+            }
+            await refresh_all(pending_filters)
 
     async def clear_filters(event: ft.ControlEvent) -> None:
         if busy.locked():
