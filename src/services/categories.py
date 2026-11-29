@@ -54,12 +54,16 @@ class CategoryService:
         :raises CategoryValidationError: The trimmed name is invalid.
         :raises CategoryConflictError: The name is already in use within the type.
         :raises DataWriteError: The category could not be saved.
-        :raises sqlite3.Error: The preliminary uniqueness lookup fails.
+        :raises DataReadError: The preliminary uniqueness lookup fails.
         """
         normalized_name = self.normalize_name(name)
 
         name_key = normalized_name.casefold()
-        if self.repository.exists_by_name_key(category_type, name_key):
+        try:
+            name_exists = self.repository.exists_by_name_key(category_type, name_key)
+        except sqlite3.Error as exception:
+            raise DataReadError("Збережені дані неможливо прочитати.") from exception
+        if name_exists:
             raise CategoryConflictError(
                 "Category з такою назвою вже існує в межах цього типу."
             )

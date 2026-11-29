@@ -1,3 +1,4 @@
+import sqlite3
 from collections.abc import Iterator
 from pathlib import Path
 from uuid import uuid4
@@ -19,6 +20,36 @@ def client() -> Iterator[TestClient]:
     finally:
         database_path.unlink(missing_ok=True)
         log_path.unlink(missing_ok=True)
+
+
+def test_create_category_reports_uniqueness_lookup_failure(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    initial = {"name": "Їжа", "type": "expense"}
+    assert client.post("/api/categories", json=initial).status_code == 201
+    before = client.get("/api/categories").json()
+    repository = client.app.state.category_service.repository
+
+    def fail_lookup(category_type: str, name_key: str) -> bool:
+        raise sqlite3.OperationalError("injected uniqueness lookup failure")
+
+    monkeypatch.setattr(repository, "exists_by_name_key", fail_lookup)
+    request_client = TestClient(client.app, raise_server_exceptions=False)
+    try:
+        response = request_client.post(
+            "/api/categories", json={"name": "Транспорт", "type": "expense"}
+        )
+    finally:
+        request_client.close()
+
+    assert response.status_code == 500
+    assert response.headers["content-type"] == "application/json"
+    assert_error_response(
+        response, expected_status=500, expected_code="DATA_READ_ERROR"
+    )
+    assert set(response.json()["error"]) == {"code", "message"}
+    assert "injected" not in response.text
+    assert client.get("/api/categories").json() == before
 
 
 def unique_name(prefix: str = "Категорія") -> str:
