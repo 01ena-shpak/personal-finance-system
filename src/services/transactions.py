@@ -116,7 +116,16 @@ class TransactionService:
         description: str | None,
         client_local_date: str,
     ) -> dict[str, object]:
-        """Store a validated record and return the committed representation."""
+        """Validate the date and category, then persist the transaction.
+
+        :param amount: Canonical positive decimal string validated by the API.
+        :param client_local_date: Local ISO date supplied by the client.
+        :return: The committed transaction and its category name.
+        :raises TransactionValidationError: Date or category type is invalid.
+        :raises TransactionNotFoundError: The referenced category is absent.
+        :raises DataReadError: The category lookup fails.
+        :raises DataWriteError: The transaction could not be saved.
+        """
         self.validate_state(
             transaction_type=transaction_type,
             transaction_date=transaction_date,
@@ -154,8 +163,13 @@ class TransactionService:
     ) -> list[dict[str, object]]:
         """Apply inclusive date bounds and literal case-insensitive search.
 
+        :param transaction_type: Optional transaction type filter.
+        :param category_id: Optional category identifier filter.
+        :param date_from: Inclusive start date, paired with date_to.
+        :param date_to: Inclusive end date, paired with date_from.
+        :param search: Optional search text already trimmed and checked by the API.
         :return: Matching transactions in descending date order.
-        :raises TransactionValidationError: The date range is incomplete or reversed.
+        :raises TransactionValidationError: Dates are invalid, incomplete or reversed.
         :raises DataReadError: The stored records cannot be read.
         """
         if (date_from is None) != (date_to is None):
@@ -253,7 +267,17 @@ class TransactionService:
         patch: dict[str, object],
         client_local_date: str,
     ) -> dict[str, object]:
-        """Apply validated changes while preserving the transaction identifier."""
+        """Merge a partial change and validate the resulting date and category.
+
+        :param transaction_id: ID of the stored transaction.
+        :param patch: API-validated changes to writable fields. None clears description.
+        :param client_local_date: Local ISO date supplied by the client.
+        :return: Updated transaction with its original ID.
+        :raises TransactionValidationError: Date or category type is invalid.
+        :raises TransactionNotFoundError: The transaction or category is absent.
+        :raises DataReadError: The transaction or category lookup fails.
+        :raises DataWriteError: The update could not be saved.
+        """
         try:
             current = self.repository.get_by_id(transaction_id)
         except sqlite3.Error as exception:
@@ -303,7 +327,11 @@ class TransactionService:
         return updated
 
     def delete(self, transaction_id: int) -> None:
-        """Remove the record identified by its immutable ID."""
+        """Remove the record identified by its immutable ID.
+
+        :raises TransactionNotFoundError: The transaction is absent.
+        :raises DataWriteError: The delete could not be completed.
+        """
         try:
             deleted = self.repository.delete(transaction_id)
         except sqlite3.Error as exception:

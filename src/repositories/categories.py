@@ -46,7 +46,10 @@ class CategoryRepository:
         return row is not None
 
     def list_all(self) -> list[dict[str, object]]:
-        """Return records in the repository's defined order."""
+        """Read categories in ascending ID order.
+
+        :raises sqlite3.Error: The read fails.
+        """
         with closing(self.connect()) as connection:
             rows = connection.execute(
                 "SELECT id, name, type FROM categories ORDER BY id"

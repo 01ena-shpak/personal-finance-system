@@ -39,7 +39,11 @@ class FinanceApi:
     def __init__(
         self, base_url: str, *, transport: httpx.BaseTransport | None = None
     ) -> None:
-        """Bind to the server origin and optionally inject a test transport."""
+        """Bind to the server origin and optionally inject a test transport.
+
+        :param base_url: HTTP(S) server origin without the /api prefix.
+        :param transport: Optional HTTPX transport, typically for isolated tests.
+        """
         self._base_url = base_url.rstrip("/")
         self._transport = transport
 
@@ -54,12 +58,18 @@ class FinanceApi:
     ) -> Any:
         """Send a resource operation and decode its successful response.
 
+        Transaction POST and PATCH send the device's local ISO date in
+        ``X-Client-Local-Date``. HTTPX uses a five-second timeout.
+
+        :param method: Contract HTTP method, using its uppercase spelling.
         :param resource: Resource path relative to the approved /api prefix.
         :param item_id: Internal identifier for item operations.
         :param payload: Wire-format object for a write operation.
         :param params: Query filters for a list operation.
         :return: Decoded JSON, or None for a successful delete.
-        :raises ApiError: The server is unavailable or rejects the operation.
+        :raises ApiError: HTTP failure, transport failure, or invalid response JSON.
+        :raises httpx.InvalidURL: The configured URL is malformed.
+        :raises TypeError: The payload contains values that JSON cannot represent.
         """
         path = f"/api/{resource}"
         if item_id is not None:
@@ -106,7 +116,13 @@ class FinanceApi:
         return body
 
     def transactions(self, **filters: str | None) -> list[dict[str, Any]]:
-        """Fetch transactions with the active filters and literal description search."""
+        """Fetch transactions in the API's date order.
+
+        :param filters: Contract query parameters: type, category_id, date_from,
+            date_to and search. Omit values that are None, empty or whitespace-only.
+        :return: Matching transaction objects, or an empty list.
+        :raises ApiError: The request fails or the server rejects a filter.
+        """
         params = {
             key: value for key, value in filters.items() if value and value.strip()
         }

@@ -46,7 +46,16 @@ class CategoryService:
         self.repository = repository
 
     def create(self, name: str, category_type: str) -> dict[str, object]:
-        """Store a validated record and return the committed representation."""
+        """Normalize the name and create a category unique within its type.
+
+        :param name: Name to trim and validate before saving.
+        :param category_type: Category type already validated by the API.
+        :return: The committed category with its assigned ID.
+        :raises CategoryValidationError: The trimmed name is invalid.
+        :raises CategoryConflictError: The name is already in use within the type.
+        :raises DataWriteError: The category could not be saved.
+        :raises sqlite3.Error: The preliminary uniqueness lookup fails.
+        """
         normalized_name = self.normalize_name(name)
 
         name_key = normalized_name.casefold()
@@ -96,7 +105,10 @@ class CategoryService:
         return normalized_name
 
     def list_all(self) -> list[dict[str, object]]:
-        """Return records in the repository's defined order."""
+        """Return categories in ID order.
+
+        :raises DataReadError: Stored categories could not be read.
+        """
         try:
             categories = self.repository.list_all()
         except sqlite3.Error as exception:
@@ -105,7 +117,16 @@ class CategoryService:
         return categories
 
     def rename(self, category_id: int, name: str) -> dict[str, object]:
-        """Change the name of an existing category without changing its identity."""
+        """Change the name of an existing category without changing its identity.
+
+        :param category_id: ID of the category to rename.
+        :param name: Replacement name to trim and validate.
+        :return: The updated category with its original ID and type.
+        :raises CategoryValidationError: The trimmed name is invalid.
+        :raises CategoryNotFoundError: The category is absent.
+        :raises CategoryConflictError: Another category of the same type uses the name.
+        :raises DataWriteError: The rename could not be completed.
+        """
         normalized_name = self.normalize_name(name)
         try:
             category = self.repository.get_by_id(category_id)
@@ -140,7 +161,13 @@ class CategoryService:
         return renamed
 
     def delete(self, category_id: int) -> None:
-        """Remove the record identified by its immutable ID."""
+        """Remove an unused category.
+
+        :param category_id: ID of the category to remove.
+        :raises CategoryInUseError: A transaction references the category.
+        :raises CategoryNotFoundError: The category is absent.
+        :raises DataWriteError: The delete could not be completed.
+        """
         try:
             deleted = self.repository.delete(category_id)
         except sqlite3.IntegrityError as exception:

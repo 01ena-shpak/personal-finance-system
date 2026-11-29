@@ -97,7 +97,13 @@ class TransactionPatch(BaseModel):
 def transaction_filters(
     request: Request,
 ) -> tuple[str | None, int | None, str | None, str | None, str | None]:
-    """Validate query parameters and normalize the optional description search."""
+    """Validate query parameters and normalize the optional description search.
+
+    :param request: Request containing the list operation's query parameters.
+    :return: Type, category ID, start date, end date and trimmed search, in order.
+    :raises TransactionValidationError: An unknown, repeated or invalid parameter
+        is present. The service validates date bounds separately.
+    """
     allowed = {"type", "category_id", "date_from", "date_to", "search"}
     for key in request.query_params:
         if key not in allowed:

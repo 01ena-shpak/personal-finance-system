@@ -101,7 +101,15 @@ class TransactionRepository:
         date_from: str | None = None,
         date_to: str | None = None,
     ) -> list[dict[str, object]]:
-        """Return records in the repository's defined order."""
+        """Read matching transactions with their category names.
+
+        :param transaction_type: Optional type filter.
+        :param category_id: Optional category identifier filter.
+        :param date_from: Inclusive start date, applied with date_to.
+        :param date_to: Inclusive end date, applied with date_from.
+        :return: Rows sorted by date descending and ID ascending.
+        :raises sqlite3.Error: The read fails.
+        """
         conditions: list[str] = []
         values: list[object] = []
         if transaction_type is not None:
