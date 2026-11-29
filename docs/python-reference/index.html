@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+
+<html lang="uk" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Personal Finance System documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/classic.css?v=2bf1fcf8" />
+    
+    <script src="_static/documentation_options.js?v=00cf54ac"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+     
+  </head><body>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Навігація</h3>
+      <ul>
+        <li class="nav-item nav-item-0"><a href="#">Personal Finance System  documentation</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">Personal Finance System  documentation</a></li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="python">
+<h1>Технічний довідник Python<a class="headerlink" href="#python" title="Link to this heading">¶</a></h1>
+<p>Personal Finance System складається з настільного Flet-клієнта,
+FastAPI-сервера та SQLite-сховища. Нижче наведено публічні Python-інтерфейси
+з docstring-ів вихідного коду.</p>
+<p>Див. також <a class="reference external" href="../../README.md">README</a>, <a class="reference external" href="../user-guide.md">посібник користувача</a> та <a class="reference external" href="../api-operation-contracts.md">контракти операцій REST API</a>.</p>
+<nav class="contents local" id="id1">
+<p class="topic-title">Зміст</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#id2" id="id6">Застосунок</a></p>
+<ul>
+<li><p><a class="reference internal" href="#module-src" id="id7">src</a></p></li>
+<li><p><a class="reference internal" href="#module-src.main" id="id8">src.main</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#rest-api" id="id9">REST API</a></p>
+<ul>
+<li><p><a class="reference internal" href="#module-src.api" id="id10">src.api</a></p></li>
+<li><p><a class="reference internal" href="#module-src.api.contract" id="id11">src.api.contract</a></p></li>
+<li><p><a class="reference internal" href="#module-src.api.categories" id="id12">src.api.categories</a></p></li>
+<li><p><a class="reference internal" href="#module-src.api.transactions" id="id13">src.api.transactions</a></p></li>
+<li><p><a class="reference internal" href="#module-src.api.financial_summary" id="id14">src.api.financial_summary</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#id3" id="id15">Сервіси</a></p>
+<ul>
+<li><p><a class="reference internal" href="#module-src.services" id="id16">src.services</a></p></li>
+<li><p><a class="reference internal" href="#module-src.services.errors" id="id17">src.services.errors</a></p></li>
+<li><p><a class="reference internal" href="#module-src.services.categories" id="id18">src.services.categories</a></p></li>
+<li><p><a class="reference internal" href="#module-src.services.transactions" id="id19">src.services.transactions</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#id4" id="id20">Репозиторії</a></p>
+<ul>
+<li><p><a class="reference internal" href="#module-src.repositories" id="id21">src.repositories</a></p></li>
+<li><p><a class="reference internal" href="#module-src.repositories.categories" id="id22">src.repositories.categories</a></p></li>
+<li><p><a class="reference internal" href="#module-src.repositories.transactions" id="id23">src.repositories.transactions</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#id5" id="id24">Настільний клієнт</a></p>
+<ul>
+<li><p><a class="reference internal" href="#module-src.client" id="id25">src.client</a></p></li>
+<li><p><a class="reference internal" href="#module-src.client.api" id="id26">src.client.api</a></p></li>
+<li><p><a class="reference internal" href="#module-src.client.__main__" id="id27">src.client.__main__</a></p></li>
+</ul>
+</li>
+</ul>
+</nav>
+<section id="id2">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">Застосунок</a><a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
+<section id="module-src">
+<span id="src"></span><h3><a class="toc-backref" href="#id7" role="doc-backlink">src</a><a class="headerlink" href="#module-src" title="Link to this heading">¶</a></h3>
+<p>Implement the Personal Finance System backend.</p>
+</section>
+<section id="module-src.main">
+<span id="src-main"></span><h3><a class="toc-backref" href="#id8" role="doc-backlink">src.main</a><a class="headerlink" href="#module-src.main" title="Link to this heading">¶</a></h3>
+<p>Assemble the FastAPI application and translate errors into API responses.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="src.main.is_valid_json_content_type">
+<span class="sig-prename descclassname"><span class="pre">src.main.</span></span><span class="sig-name descname"><span class="pre">is_valid_json_content_type</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">content_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#src.main.is_valid_json_content_type" title="Link to this definition">¶</a></dt>
+<dd><p>Check whether a request uses a supported JSON media type.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="src.main.error_response">
+<span class="sig-prename descclassname"><span class="pre">src.main.</span></span><span class="sig-name descname"><span class="pre">error_response</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">status_code</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">code</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rule</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">JSONResponse</span></span></span><a class="headerlink" href="#src.main.error_response" title="Link to this definition">¶</a></dt>
+<dd><p>Build the contract error envelope with optional field and rule details.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="src.main.validation_rule">
+<span class="sig-prename descclassname"><span class="pre">src.main.</span></span><span class="sig-name descname"><span class="pre">validation_rule</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">error_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#src.main.validation_rule" title="Link to this definition">¶</a></dt>
+<dd><p>Map a validation error type to its public rule identifier.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="src.main.create_app">
+<span class="sig-prename descclassname"><span class="pre">src.main.</span></span><span class="sig-name descname"><span class="pre">create_app</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'data/personal_finance.sqlite3'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Path</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'logs/app.log'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">FastAPI</span></span></span><a class="headerlink" href="#src.main.create_app" title="Link to this definition">¶</a></dt>
+<dd><p>Configure routes, services, and startup for an isolated application.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>database_path</strong> (<em>str</em><em> or </em><em>Path</em>) – SQLite file initialized on startup.</p></li>
+<li><p><strong>log_path</strong> (<em>str</em><em> or </em><em>Path</em>) – Destination for rotating application logs.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Повертає<span class="colon">:</span></dt>
+<dd class="field-even"><p>Configured application with its own service instances.</p>
+</dd>
+<dt class="field-odd">Тип повернення<span class="colon">:</span></dt>
+<dd class="field-odd"><p>FastAPI</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+<section id="rest-api">
+<h2><a class="toc-backref" href="#id9" role="doc-backlink">REST API</a><a class="headerlink" href="#rest-api" title="Link to this heading">¶</a></h2>
+<section id="module-src.api">
+<span id="src-api"></span><h3><a class="toc-backref" href="#id10" role="doc-backlink">src.api</a><a class="headerlink" href="#module-src.api" title="Link to this heading">¶</a></h3>
+<p>Expose HTTP routes and their wire models.</p>
+</section>
+<section id="module-src.api.contract">
+<span id="src-api-contract"></span><h3><a class="toc-backref" href="#id11" role="doc-backlink">src.api.contract</a><a class="headerlink" href="#module-src.api.contract" title="Link to this heading">¶</a></h3>
+<p>Define shared API error models and response metadata.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="src.api.contract.ApiErrorCode">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.api.contract.</span></span><span class="sig-name descname"><span class="pre">ApiErrorCode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.api.contract.ApiErrorCode" title="Link to this definition">¶</a></dt>
+<dd><p>Enumerate stable error codes exposed to API clients.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="src.api.contract.ErrorDetail">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.api.contract.</span></span><span class="sig-name descname"><span class="pre">ErrorDetail</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">code</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#src.api.contract.ApiErrorCode" title="src.api.contract.ApiErrorCode"><span class="pre">ApiErrorCode</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">MinLen</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">min_length</span></span><span class="o"><span class="pre">=</span></span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">MinLen</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">min_length</span></span><span class="o"><span class="pre">=</span></span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rule</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">MinLen</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">min_length</span></span><span class="o"><span class="pre">=</span></span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.api.contract.ErrorDetail" title="Link to this definition">¶</a></dt>
+<dd><p>Describe an API failure and its optional field-specific validation rule.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="src.api.contract.ErrorResponse">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.api.contract.</span></span><span class="sig-name descname"><span class="pre">ErrorResponse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#src.api.contract.ErrorDetail" title="src.api.contract.ErrorDetail"><span class="pre">ErrorDetail</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.api.contract.ErrorResponse" title="Link to this definition">¶</a></dt>
+<dd><p>Wrap the error detail in the API response envelope.</p>
+</dd></dl>
+
+</section>
+<section id="module-src.api.categories">
+<span id="src-api-categories"></span><h3><a class="toc-backref" href="#id12" role="doc-backlink">src.api.categories</a><a class="headerlink" href="#module-src.api.categories" title="Link to this heading">¶</a></h3>
+<p>Expose the Category collection and mutation routes.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="src.api.categories.CategoryCreate">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.api.categories.</span></span><span class="sig-name descname"><span class="pre">CategoryCreate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'income'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'expense'</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.api.categories.CategoryCreate" title="Link to this definition">¶</a></dt>
+<dd><p>Represent the name and immutable type supplied on creation.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="src.api.categories.CategoryResponse">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.api.categories.</span></span><span class="sig-name descname"><span class="pre">CategoryResponse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'income'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'expense'</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.api.categories.CategoryResponse" title="Link to this definition">¶</a></dt>
+<dd><p>Represent a category with its assigned identifier.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="src.api.categories.CategoryPatch">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.api.categories.</span></span><span class="sig-name descname"><span class="pre">CategoryPatch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.api.categories.CategoryPatch" title="Link to this definition">¶</a></dt>
+<dd><p>Represent a rename request that leaves the category type intact.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="src.api.categories.create_category">
+<span class="sig-prename descclassname"><span class="pre">src.api.categories.</span></span><span class="sig-name descname"><span class="pre">create_category</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">payload</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#src.api.categories.CategoryCreate" title="src.api.categories.CategoryCreate"><span class="pre">CategoryCreate</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Request</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#src.api.categories.CategoryResponse" title="src.api.categories.CategoryResponse"><span class="pre">CategoryResponse</span></a></span></span><a class="headerlink" href="#src.api.categories.create_category" title="Link to this definition">¶</a></dt>
+<dd><p>Create a category and return its persisted representation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>payload</strong> – Name and type supplied by the client.</p></li>
+<li><p><strong>request</strong> – Request carrying the application-scoped service.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Повертає<span class="colon">:</span></dt>
+<dd class="field-even"><p>The committed category.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="src.api.categories.list_categories">
+<span class="sig-prename descclassname"><span class="pre">src.api.categories.</span></span><span class="sig-name descname"><span class="pre">list_categories</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Request</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#src.api.categories.CategoryResponse" title="src.api.categories.CategoryResponse"><span class="pre">CategoryResponse</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.api.categories.list_categories" title="Link to this definition">¶</a></dt>
+<dd><p>Return all stored categories, including an empty collection.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="src.api.categories.rename_category">
+<span class="sig-prename descclassname"><span class="pre">src.api.categories.</span></span><span class="sig-name descname"><span class="pre">rename_category</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">payload</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#src.api.categories.CategoryPatch" title="src.api.categories.CategoryPatch"><span class="pre">CategoryPatch</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Request</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Path</span><span class="p"><span class="pre">(</span></span><span class="pre">PydanticUndefined</span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#src.api.categories.CategoryResponse" title="src.api.categories.CategoryResponse"><span class="pre">CategoryResponse</span></a></span></span><a class="headerlink" href="#src.api.categories.rename_category" title="Link to this definition">¶</a></dt>
+<dd><p>Rename a category while retaining its identifier and type.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="src.api.categories.delete_category">
+<span class="sig-prename descclassname"><span class="pre">src.api.categories.</span></span><span class="sig-name descname"><span class="pre">delete_category</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Request</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Path</span><span class="p"><span class="pre">(</span></span><span class="pre">PydanticUndefined</span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Response</span></span></span><a class="headerlink" href="#src.api.categories.delete_category" title="Link to this definition">¶</a></dt>
+<dd><p>Delete an unused category and return an empty response.</p>
+</dd></dl>
+
+</section>
+<section id="module-src.api.transactions">
+<span id="src-api-transactions"></span><h3><a class="toc-backref" href="#id13" role="doc-backlink">src.api.transactions</a><a class="headerlink" href="#module-src.api.transactions" title="Link to this heading">¶</a></h3>
+<p>Expose Transaction routes and validate list filters.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="src.api.transactions.TransactionCreate">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.api.transactions.</span></span><span class="sig-name descname"><span class="pre">TransactionCreate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'income'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'expense'</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">amount</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">_PydanticGeneralMetadata</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">pattern</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'^(?:0\\.(?:0[1-9]|[1-9][0-9])|[1-9][0-9]*\\.[0-9]{2})$'</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Strict</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">strict</span></span><span class="o"><span class="pre">=</span></span><span class="k"><span class="pre">True</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Ge</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">ge</span></span><span class="o"><span class="pre">=</span></span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">FieldInfo</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">annotation</span></span><span class="o"><span class="pre">=</span></span><span class="pre">NoneType</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">required</span></span><span class="o"><span class="pre">=</span></span><span class="k"><span class="pre">True</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">metadata</span></span><span class="o"><span class="pre">=</span></span><span class="p"><span class="pre">[</span></span><span class="pre">MaxLen</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">max_length</span></span><span class="o"><span class="pre">=</span></span><span class="m"><span class="pre">255</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.api.transactions.TransactionCreate" title="Link to this definition">¶</a></dt>
+<dd><p>Represent the writable fields required to create a transaction.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="src.api.transactions.TransactionResponse">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.api.transactions.</span></span><span class="sig-name descname"><span class="pre">TransactionResponse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'income'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'expense'</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">amount</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.api.transactions.TransactionResponse" title="Link to this definition">¶</a></dt>
+<dd><p>Represent a stored transaction enriched with its category name.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="src.api.transactions.TransactionPatch">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.api.transactions.</span></span><span class="sig-name descname"><span class="pre">TransactionPatch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Literal</span><span class="p"><span class="pre">[</span></span><span class="s"><span class="pre">'income'</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="s"><span class="pre">'expense'</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">amount</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">FieldInfo</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">annotation</span></span><span class="o"><span class="pre">=</span></span><span class="pre">NoneType</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">required</span></span><span class="o"><span class="pre">=</span></span><span class="k"><span class="pre">True</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">metadata</span></span><span class="o"><span class="pre">=</span></span><span class="p"><span class="pre">[</span></span><span class="pre">_PydanticGeneralMetadata</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">pattern</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'^(?:0\\.(?:0[1-9]|[1-9][0-9])|[1-9][0-9]*\\.[0-9]{2})$'</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Strict</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">strict</span></span><span class="o"><span class="pre">=</span></span><span class="k"><span class="pre">True</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">FieldInfo</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">annotation</span></span><span class="o"><span class="pre">=</span></span><span class="pre">NoneType</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">required</span></span><span class="o"><span class="pre">=</span></span><span class="k"><span class="pre">True</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">metadata</span></span><span class="o"><span class="pre">=</span></span><span class="p"><span class="pre">[</span></span><span class="pre">Ge</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">ge</span></span><span class="o"><span class="pre">=</span></span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">FieldInfo</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">annotation</span></span><span class="o"><span class="pre">=</span></span><span class="pre">NoneType</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">required</span></span><span class="o"><span class="pre">=</span></span><span class="k"><span class="pre">True</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="n"><span class="pre">metadata</span></span><span class="o"><span class="pre">=</span></span><span class="p"><span class="pre">[</span></span><span class="pre">MaxLen</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">max_length</span></span><span class="o"><span class="pre">=</span></span><span class="m"><span class="pre">255</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.api.transactions.TransactionPatch" title="Link to this definition">¶</a></dt>
+<dd><p>Represent a partial update, allowing null only for the description.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="src.api.transactions.TransactionPatch.require_property">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">require_property</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">object</span></span></span><a class="headerlink" href="#src.api.transactions.TransactionPatch.require_property" title="Link to this definition">¶</a></dt>
+<dd><p>Require the patch to contain at least one property.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The patch has no properties.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.api.transactions.TransactionPatch.reject_null_except_description">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">reject_null_except_description</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">object</span></span></span><a class="headerlink" href="#src.api.transactions.TransactionPatch.reject_null_except_description" title="Link to this definition">¶</a></dt>
+<dd><p>Reject explicit null for fields that cannot be cleared.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – A non-nullable field is set to null.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="src.api.transactions.transaction_filters">
+<span class="sig-prename descclassname"><span class="pre">src.api.transactions.</span></span><span class="sig-name descname"><span class="pre">transaction_filters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Request</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.api.transactions.transaction_filters" title="Link to this definition">¶</a></dt>
+<dd><p>Validate query parameters and normalize the optional description search.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>request</strong> – Request containing the list operation’s query parameters.</p>
+</dd>
+<dt class="field-even">Повертає<span class="colon">:</span></dt>
+<dd class="field-even"><p>Type, category ID, start date, end date and trimmed search, in order.</p>
+</dd>
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#src.services.transactions.TransactionValidationError" title="src.services.transactions.TransactionValidationError"><strong>TransactionValidationError</strong></a> – An unknown, repeated or invalid parameter
+is present. The service validates date bounds separately.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="src.api.transactions.create_transaction">
+<span class="sig-prename descclassname"><span class="pre">src.api.transactions.</span></span><span class="sig-name descname"><span class="pre">create_transaction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">payload</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#src.api.transactions.TransactionCreate" title="src.api.transactions.TransactionCreate"><span class="pre">TransactionCreate</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Request</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_local_date</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Header</span><span class="p"><span class="pre">(</span></span><span class="pre">PydanticUndefined</span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#src.api.transactions.TransactionResponse" title="src.api.transactions.TransactionResponse"><span class="pre">TransactionResponse</span></a></span></span><a class="headerlink" href="#src.api.transactions.create_transaction" title="Link to this definition">¶</a></dt>
+<dd><p>Persist a transaction using the client’s local date as the date limit.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="src.api.transactions.list_transactions">
+<span class="sig-prename descclassname"><span class="pre">src.api.transactions.</span></span><span class="sig-name descname"><span class="pre">list_transactions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Request</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#src.api.transactions.TransactionResponse" title="src.api.transactions.TransactionResponse"><span class="pre">TransactionResponse</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.api.transactions.list_transactions" title="Link to this definition">¶</a></dt>
+<dd><p>Return transactions matching all supplied filters and search criteria.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="src.api.transactions.update_transaction">
+<span class="sig-prename descclassname"><span class="pre">src.api.transactions.</span></span><span class="sig-name descname"><span class="pre">update_transaction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">payload</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#src.api.transactions.TransactionPatch" title="src.api.transactions.TransactionPatch"><span class="pre">TransactionPatch</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Request</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transaction_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Path</span><span class="p"><span class="pre">(</span></span><span class="pre">PydanticUndefined</span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_local_date</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Header</span><span class="p"><span class="pre">(</span></span><span class="pre">PydanticUndefined</span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#src.api.transactions.TransactionResponse" title="src.api.transactions.TransactionResponse"><span class="pre">TransactionResponse</span></a></span></span><a class="headerlink" href="#src.api.transactions.update_transaction" title="Link to this definition">¶</a></dt>
+<dd><p>Apply a partial update after validating the resulting transaction.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="src.api.transactions.delete_transaction">
+<span class="sig-prename descclassname"><span class="pre">src.api.transactions.</span></span><span class="sig-name descname"><span class="pre">delete_transaction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Request</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transaction_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Path</span><span class="p"><span class="pre">(</span></span><span class="pre">PydanticUndefined</span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Response</span></span></span><a class="headerlink" href="#src.api.transactions.delete_transaction" title="Link to this definition">¶</a></dt>
+<dd><p>Permanently remove a transaction and return an empty response.</p>
+</dd></dl>
+
+</section>
+<section id="module-src.api.financial_summary">
+<span id="src-api-financial-summary"></span><h3><a class="toc-backref" href="#id14" role="doc-backlink">src.api.financial_summary</a><a class="headerlink" href="#module-src.api.financial_summary" title="Link to this heading">¶</a></h3>
+<p>Expose totals and balance across all stored transactions.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="src.api.financial_summary.FinancialSummaryResponse">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.api.financial_summary.</span></span><span class="sig-name descname"><span class="pre">FinancialSummaryResponse</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">total_income</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">_PydanticGeneralMetadata</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">pattern</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'^(?:0|[1-9][0-9]*)\\.[0-9]{2}$'</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">total_expenses</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">_PydanticGeneralMetadata</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">pattern</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'^(?:0|[1-9][0-9]*)\\.[0-9]{2}$'</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">current_balance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Annotated</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">_PydanticGeneralMetadata</span><span class="p"><span class="pre">(</span></span><span class="n"><span class="pre">pattern</span></span><span class="o"><span class="pre">=</span></span><span class="s"><span class="pre">'^(?:0\\.00|(?:0\\.(?:0[1-9]|[1-9][0-9])|[1-9][0-9]*\\.[0-9]{2})|-(?:0\\.(?:0[1-9]|[1-9][0-9])|[1-9][0-9]*\\.[0-9]{2}))$'</span></span><span class="p"><span class="pre">)</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.api.financial_summary.FinancialSummaryResponse" title="Link to this definition">¶</a></dt>
+<dd><p>Represent income, expenses, and balance as decimal strings in UAH.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="src.api.financial_summary.get_financial_summary">
+<span class="sig-prename descclassname"><span class="pre">src.api.financial_summary.</span></span><span class="sig-name descname"><span class="pre">get_financial_summary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Request</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#src.api.financial_summary.FinancialSummaryResponse" title="src.api.financial_summary.FinancialSummaryResponse"><span class="pre">FinancialSummaryResponse</span></a></span></span><a class="headerlink" href="#src.api.financial_summary.get_financial_summary" title="Link to this definition">¶</a></dt>
+<dd><p>Return totals across all stored transactions independently of list filters.</p>
+</dd></dl>
+
+</section>
+</section>
+<section id="id3">
+<h2><a class="toc-backref" href="#id15" role="doc-backlink">Сервіси</a><a class="headerlink" href="#id3" title="Link to this heading">¶</a></h2>
+<section id="module-src.services">
+<span id="src-services"></span><h3><a class="toc-backref" href="#id16" role="doc-backlink">src.services</a><a class="headerlink" href="#module-src.services" title="Link to this heading">¶</a></h3>
+<p>Apply business rules independently of the HTTP layer.</p>
+</section>
+<section id="module-src.services.errors">
+<span id="src-services-errors"></span><h3><a class="toc-backref" href="#id17" role="doc-backlink">src.services.errors</a><a class="headerlink" href="#module-src.services.errors" title="Link to this heading">¶</a></h3>
+<p>Define shared persistence failures.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="src.services.errors.DataWriteError">
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.services.errors.</span></span><span class="sig-name descname"><span class="pre">DataWriteError</span></span><a class="headerlink" href="#src.services.errors.DataWriteError" title="Link to this definition">¶</a></dt>
+<dd><p>Report a change that could not be stored atomically.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="src.services.errors.DataReadError">
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.services.errors.</span></span><span class="sig-name descname"><span class="pre">DataReadError</span></span><a class="headerlink" href="#src.services.errors.DataReadError" title="Link to this definition">¶</a></dt>
+<dd><p>Report stored data that could not be read or interpreted.</p>
+</dd></dl>
+
+</section>
+<section id="module-src.services.categories">
+<span id="src-services-categories"></span><h3><a class="toc-backref" href="#id18" role="doc-backlink">src.services.categories</a><a class="headerlink" href="#module-src.services.categories" title="Link to this heading">¶</a></h3>
+<p>Validate and manage categories.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="src.services.categories.CategoryValidationError">
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.services.categories.</span></span><span class="sig-name descname"><span class="pre">CategoryValidationError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rule</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.services.categories.CategoryValidationError" title="Link to this definition">¶</a></dt>
+<dd><p>Report a category field that violates a validation rule.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.categories.CategoryValidationError.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rule</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#src.services.categories.CategoryValidationError.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Store the message and the field and rule used in the API error.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="src.services.categories.CategoryConflictError">
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.services.categories.</span></span><span class="sig-name descname"><span class="pre">CategoryConflictError</span></span><a class="headerlink" href="#src.services.categories.CategoryConflictError" title="Link to this definition">¶</a></dt>
+<dd><p>Report a duplicate category name within the same type.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="src.services.categories.CategoryNotFoundError">
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.services.categories.</span></span><span class="sig-name descname"><span class="pre">CategoryNotFoundError</span></span><a class="headerlink" href="#src.services.categories.CategoryNotFoundError" title="Link to this definition">¶</a></dt>
+<dd><p>Report a category lookup that found no matching identifier.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="src.services.categories.CategoryInUseError">
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.services.categories.</span></span><span class="sig-name descname"><span class="pre">CategoryInUseError</span></span><a class="headerlink" href="#src.services.categories.CategoryInUseError" title="Link to this definition">¶</a></dt>
+<dd><p>Report an attempt to delete a referenced category.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="src.services.categories.CategoryService">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.services.categories.</span></span><span class="sig-name descname"><span class="pre">CategoryService</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repository</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#src.repositories.categories.CategoryRepository" title="src.repositories.categories.CategoryRepository"><span class="pre">CategoryRepository</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.services.categories.CategoryService" title="Link to this definition">¶</a></dt>
+<dd><p>Enforce category name and deletion rules around persistence.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.categories.CategoryService.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repository</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#src.repositories.categories.CategoryRepository" title="src.repositories.categories.CategoryRepository"><span class="pre">CategoryRepository</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#src.services.categories.CategoryService.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Bind the service to its persistence dependencies.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.categories.CategoryService.create">
+<span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.services.categories.CategoryService.create" title="Link to this definition">¶</a></dt>
+<dd><p>Normalize the name and create a category unique within its type.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name to trim and validate before saving.</p></li>
+<li><p><strong>category_type</strong> – Category type already validated by the API.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Повертає<span class="colon">:</span></dt>
+<dd class="field-even"><p>The committed category with its assigned ID.</p>
+</dd>
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#src.services.categories.CategoryValidationError" title="src.services.categories.CategoryValidationError"><strong>CategoryValidationError</strong></a> – The trimmed name is invalid.</p></li>
+<li><p><a class="reference internal" href="#src.services.categories.CategoryConflictError" title="src.services.categories.CategoryConflictError"><strong>CategoryConflictError</strong></a> – The name is already in use within the type.</p></li>
+<li><p><a class="reference internal" href="#src.services.errors.DataWriteError" title="src.services.errors.DataWriteError"><strong>DataWriteError</strong></a> – The category could not be saved.</p></li>
+<li><p><strong>sqlite3.Error</strong> – The preliminary uniqueness lookup fails.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.categories.CategoryService.normalize_name">
+<em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">normalize_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#src.services.categories.CategoryService.normalize_name" title="Link to this definition">¶</a></dt>
+<dd><p>Trim and validate the display name before checking uniqueness.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>name</strong> – User-supplied category name.</p>
+</dd>
+<dt class="field-even">Повертає<span class="colon">:</span></dt>
+<dd class="field-even"><p>The validated name without leading or trailing whitespace.</p>
+</dd>
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#src.services.categories.CategoryValidationError" title="src.services.categories.CategoryValidationError"><strong>CategoryValidationError</strong></a> – The trimmed name is empty or too long.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.categories.CategoryService.list_all">
+<span class="sig-name descname"><span class="pre">list_all</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.services.categories.CategoryService.list_all" title="Link to this definition">¶</a></dt>
+<dd><p>Return categories in ID order.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#src.services.errors.DataReadError" title="src.services.errors.DataReadError"><strong>DataReadError</strong></a> – Stored categories could not be read.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.categories.CategoryService.rename">
+<span class="sig-name descname"><span class="pre">rename</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.services.categories.CategoryService.rename" title="Link to this definition">¶</a></dt>
+<dd><p>Change the name of an existing category without changing its identity.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>category_id</strong> – ID of the category to rename.</p></li>
+<li><p><strong>name</strong> – Replacement name to trim and validate.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Повертає<span class="colon">:</span></dt>
+<dd class="field-even"><p>The updated category with its original ID and type.</p>
+</dd>
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#src.services.categories.CategoryValidationError" title="src.services.categories.CategoryValidationError"><strong>CategoryValidationError</strong></a> – The trimmed name is invalid.</p></li>
+<li><p><a class="reference internal" href="#src.services.categories.CategoryNotFoundError" title="src.services.categories.CategoryNotFoundError"><strong>CategoryNotFoundError</strong></a> – The category is absent.</p></li>
+<li><p><a class="reference internal" href="#src.services.categories.CategoryConflictError" title="src.services.categories.CategoryConflictError"><strong>CategoryConflictError</strong></a> – Another category of the same type uses the name.</p></li>
+<li><p><a class="reference internal" href="#src.services.errors.DataWriteError" title="src.services.errors.DataWriteError"><strong>DataWriteError</strong></a> – The rename could not be completed.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.categories.CategoryService.delete">
+<span class="sig-name descname"><span class="pre">delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#src.services.categories.CategoryService.delete" title="Link to this definition">¶</a></dt>
+<dd><p>Remove an unused category.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>category_id</strong> – ID of the category to remove.</p>
+</dd>
+<dt class="field-even">Викликає<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#src.services.categories.CategoryInUseError" title="src.services.categories.CategoryInUseError"><strong>CategoryInUseError</strong></a> – A transaction references the category.</p></li>
+<li><p><a class="reference internal" href="#src.services.categories.CategoryNotFoundError" title="src.services.categories.CategoryNotFoundError"><strong>CategoryNotFoundError</strong></a> – The category is absent.</p></li>
+<li><p><a class="reference internal" href="#src.services.errors.DataWriteError" title="src.services.errors.DataWriteError"><strong>DataWriteError</strong></a> – The delete could not be completed.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-src.services.transactions">
+<span id="src-services-transactions"></span><h3><a class="toc-backref" href="#id19" role="doc-backlink">src.services.transactions</a><a class="headerlink" href="#module-src.services.transactions" title="Link to this heading">¶</a></h3>
+<p>Validate transactions, apply search, and calculate financial totals.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="src.services.transactions.TransactionValidationError">
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.services.transactions.</span></span><span class="sig-name descname"><span class="pre">TransactionValidationError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rule</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.services.transactions.TransactionValidationError" title="Link to this definition">¶</a></dt>
+<dd><p>Report a transaction field that violates a validation rule.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.transactions.TransactionValidationError.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rule</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#src.services.transactions.TransactionValidationError.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Store the message and the field and rule used in the API error.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="src.services.transactions.TransactionNotFoundError">
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.services.transactions.</span></span><span class="sig-name descname"><span class="pre">TransactionNotFoundError</span></span><a class="headerlink" href="#src.services.transactions.TransactionNotFoundError" title="Link to this definition">¶</a></dt>
+<dd><p>Report a missing transaction or referenced category.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="src.services.transactions.TransactionService">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.services.transactions.</span></span><span class="sig-name descname"><span class="pre">TransactionService</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repository</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#src.repositories.transactions.TransactionRepository" title="src.repositories.transactions.TransactionRepository"><span class="pre">TransactionRepository</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_repository</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#src.repositories.categories.CategoryRepository" title="src.repositories.categories.CategoryRepository"><span class="pre">CategoryRepository</span></a></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.services.transactions.TransactionService" title="Link to this definition">¶</a></dt>
+<dd><p>Enforce transaction rules and compute summaries in integer cents.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.transactions.TransactionService.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repository</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#src.repositories.transactions.TransactionRepository" title="src.repositories.transactions.TransactionRepository"><span class="pre">TransactionRepository</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_repository</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#src.repositories.categories.CategoryRepository" title="src.repositories.categories.CategoryRepository"><span class="pre">CategoryRepository</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#src.services.transactions.TransactionService.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Bind the service to its persistence dependencies.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.transactions.TransactionService.parse_local_date">
+<em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">parse_local_date</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">field</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">date</span></span></span><a class="headerlink" href="#src.services.transactions.TransactionService.parse_local_date" title="Link to this definition">¶</a></dt>
+<dd><p>Parse a calendar date in the client date format.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>value</strong> – Date text in YYYY-MM-DD format.</p></li>
+<li><p><strong>field</strong> – Field identifier used when reporting invalid input.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Повертає<span class="colon">:</span></dt>
+<dd class="field-even"><p>The parsed calendar date.</p>
+</dd>
+<dt class="field-odd">Тип повернення<span class="colon">:</span></dt>
+<dd class="field-odd"><p>date</p>
+</dd>
+<dt class="field-even">Викликає<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#src.services.transactions.TransactionValidationError" title="src.services.transactions.TransactionValidationError"><strong>TransactionValidationError</strong></a> – The input is not a valid date.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.transactions.TransactionService.validate_state">
+<span class="sig-name descname"><span class="pre">validate_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">transaction_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transaction_date</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_local_date</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#src.services.transactions.TransactionService.validate_state" title="Link to this definition">¶</a></dt>
+<dd><p>Check the date limit and category compatibility of a transaction.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#src.services.transactions.TransactionValidationError" title="src.services.transactions.TransactionValidationError"><strong>TransactionValidationError</strong></a> – The date or category type is invalid.</p></li>
+<li><p><a class="reference internal" href="#src.services.transactions.TransactionNotFoundError" title="src.services.transactions.TransactionNotFoundError"><strong>TransactionNotFoundError</strong></a> – The referenced category is absent.</p></li>
+<li><p><a class="reference internal" href="#src.services.errors.DataReadError" title="src.services.errors.DataReadError"><strong>DataReadError</strong></a> – The category lookup fails.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.transactions.TransactionService.create">
+<span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">transaction_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">amount</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transaction_date</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_local_date</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.services.transactions.TransactionService.create" title="Link to this definition">¶</a></dt>
+<dd><p>Validate the date and category, then persist the transaction.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>amount</strong> – Canonical positive decimal string validated by the API.</p></li>
+<li><p><strong>client_local_date</strong> – Local ISO date supplied by the client.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Повертає<span class="colon">:</span></dt>
+<dd class="field-even"><p>The committed transaction and its category name.</p>
+</dd>
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#src.services.transactions.TransactionValidationError" title="src.services.transactions.TransactionValidationError"><strong>TransactionValidationError</strong></a> – Date or category type is invalid.</p></li>
+<li><p><a class="reference internal" href="#src.services.transactions.TransactionNotFoundError" title="src.services.transactions.TransactionNotFoundError"><strong>TransactionNotFoundError</strong></a> – The referenced category is absent.</p></li>
+<li><p><a class="reference internal" href="#src.services.errors.DataReadError" title="src.services.errors.DataReadError"><strong>DataReadError</strong></a> – The category lookup fails.</p></li>
+<li><p><a class="reference internal" href="#src.services.errors.DataWriteError" title="src.services.errors.DataWriteError"><strong>DataWriteError</strong></a> – The transaction could not be saved.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.transactions.TransactionService.list_all">
+<span class="sig-name descname"><span class="pre">list_all</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">transaction_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date_from</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date_to</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">search</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.services.transactions.TransactionService.list_all" title="Link to this definition">¶</a></dt>
+<dd><p>Apply inclusive date bounds and literal case-insensitive search.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>transaction_type</strong> – Optional transaction type filter.</p></li>
+<li><p><strong>category_id</strong> – Optional category identifier filter.</p></li>
+<li><p><strong>date_from</strong> – Inclusive start date, paired with date_to.</p></li>
+<li><p><strong>date_to</strong> – Inclusive end date, paired with date_from.</p></li>
+<li><p><strong>search</strong> – Optional search text already trimmed and checked by the API.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Повертає<span class="colon">:</span></dt>
+<dd class="field-even"><p>Matching transactions in descending date order.</p>
+</dd>
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#src.services.transactions.TransactionValidationError" title="src.services.transactions.TransactionValidationError"><strong>TransactionValidationError</strong></a> – Dates are invalid, incomplete or reversed.</p></li>
+<li><p><a class="reference internal" href="#src.services.errors.DataReadError" title="src.services.errors.DataReadError"><strong>DataReadError</strong></a> – The stored records cannot be read.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.transactions.TransactionService.amount_to_cents">
+<em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">amount_to_cents</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">amount</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#src.services.transactions.TransactionService.amount_to_cents" title="Link to this definition">¶</a></dt>
+<dd><p>Convert a stored positive decimal amount to integer cents.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ValueError</strong> – The stored amount has an invalid representation.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.transactions.TransactionService.cents_to_money">
+<em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">cents_to_money</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cents</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#src.services.transactions.TransactionService.cents_to_money" title="Link to this definition">¶</a></dt>
+<dd><p>Render signed integer cents as a fixed two-decimal amount.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.transactions.TransactionService.financial_summary">
+<span class="sig-name descname"><span class="pre">financial_summary</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.services.transactions.TransactionService.financial_summary" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate income, expenses, and their difference from all transactions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Повертає<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Decimal-string totals and balance in UAH.</p>
+</dd>
+<dt class="field-even">Викликає<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="#src.services.errors.DataReadError" title="src.services.errors.DataReadError"><strong>DataReadError</strong></a> – Stored transactions cannot be read or summed.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.transactions.TransactionService.update">
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transaction_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">patch</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">client_local_date</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.services.transactions.TransactionService.update" title="Link to this definition">¶</a></dt>
+<dd><p>Merge a partial change and validate the resulting date and category.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>transaction_id</strong> – ID of the stored transaction.</p></li>
+<li><p><strong>patch</strong> – API-validated changes to writable fields. None clears description.</p></li>
+<li><p><strong>client_local_date</strong> – Local ISO date supplied by the client.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Повертає<span class="colon">:</span></dt>
+<dd class="field-even"><p>Updated transaction with its original ID.</p>
+</dd>
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#src.services.transactions.TransactionValidationError" title="src.services.transactions.TransactionValidationError"><strong>TransactionValidationError</strong></a> – Date or category type is invalid.</p></li>
+<li><p><a class="reference internal" href="#src.services.transactions.TransactionNotFoundError" title="src.services.transactions.TransactionNotFoundError"><strong>TransactionNotFoundError</strong></a> – The transaction or category is absent.</p></li>
+<li><p><a class="reference internal" href="#src.services.errors.DataReadError" title="src.services.errors.DataReadError"><strong>DataReadError</strong></a> – The transaction or category lookup fails.</p></li>
+<li><p><a class="reference internal" href="#src.services.errors.DataWriteError" title="src.services.errors.DataWriteError"><strong>DataWriteError</strong></a> – The update could not be saved.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.services.transactions.TransactionService.delete">
+<span class="sig-name descname"><span class="pre">delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transaction_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#src.services.transactions.TransactionService.delete" title="Link to this definition">¶</a></dt>
+<dd><p>Remove the record identified by its immutable ID.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#src.services.transactions.TransactionNotFoundError" title="src.services.transactions.TransactionNotFoundError"><strong>TransactionNotFoundError</strong></a> – The transaction is absent.</p></li>
+<li><p><a class="reference internal" href="#src.services.errors.DataWriteError" title="src.services.errors.DataWriteError"><strong>DataWriteError</strong></a> – The delete could not be completed.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+<section id="id4">
+<h2><a class="toc-backref" href="#id20" role="doc-backlink">Репозиторії</a><a class="headerlink" href="#id4" title="Link to this heading">¶</a></h2>
+<section id="module-src.repositories">
+<span id="src-repositories"></span><h3><a class="toc-backref" href="#id21" role="doc-backlink">src.repositories</a><a class="headerlink" href="#module-src.repositories" title="Link to this heading">¶</a></h3>
+<p>Persist finance records in SQLite.</p>
+</section>
+<section id="module-src.repositories.categories">
+<span id="src-repositories-categories"></span><h3><a class="toc-backref" href="#id22" role="doc-backlink">src.repositories.categories</a><a class="headerlink" href="#module-src.repositories.categories" title="Link to this heading">¶</a></h3>
+<p>Store categories and enforce type-scoped name uniqueness.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="src.repositories.categories.CategoryRepository">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.repositories.categories.</span></span><span class="sig-name descname"><span class="pre">CategoryRepository</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.repositories.categories.CategoryRepository" title="Link to this definition">¶</a></dt>
+<dd><p>Persist categories and maintain type-scoped name keys.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.categories.CategoryRepository.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#src.repositories.categories.CategoryRepository.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Bind the repository to a SQLite database file.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.categories.CategoryRepository.connect">
+<span class="sig-name descname"><span class="pre">connect</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Connection</span></span></span><a class="headerlink" href="#src.repositories.categories.CategoryRepository.connect" title="Link to this definition">¶</a></dt>
+<dd><p>Open a row-based SQLite connection with foreign keys enabled.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.categories.CategoryRepository.initialize">
+<span class="sig-name descname"><span class="pre">initialize</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#src.repositories.categories.CategoryRepository.initialize" title="Link to this definition">¶</a></dt>
+<dd><p>Create the storage table if it does not exist.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.categories.CategoryRepository.exists_by_name_key">
+<span class="sig-name descname"><span class="pre">exists_by_name_key</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">category_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name_key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#src.repositories.categories.CategoryRepository.exists_by_name_key" title="Link to this definition">¶</a></dt>
+<dd><p>Check whether the normalized name is already used within a type.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.categories.CategoryRepository.list_all">
+<span class="sig-name descname"><span class="pre">list_all</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.repositories.categories.CategoryRepository.list_all" title="Link to this definition">¶</a></dt>
+<dd><p>Read categories in ascending ID order.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>sqlite3.Error</strong> – The read fails.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.categories.CategoryRepository.get_by_id">
+<span class="sig-name descname"><span class="pre">get_by_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#src.repositories.categories.CategoryRepository.get_by_id" title="Link to this definition">¶</a></dt>
+<dd><p>Look up a record by its immutable identifier.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Повертає<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The matching record or None if it is absent.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.categories.CategoryRepository.name_key_exists_for_other_category">
+<span class="sig-name descname"><span class="pre">name_key_exists_for_other_category</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name_key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#src.repositories.categories.CategoryRepository.name_key_exists_for_other_category" title="Link to this definition">¶</a></dt>
+<dd><p>Check name uniqueness while excluding the category being renamed.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.categories.CategoryRepository.rename">
+<span class="sig-name descname"><span class="pre">rename</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name_key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#src.repositories.categories.CategoryRepository.rename" title="Link to this definition">¶</a></dt>
+<dd><p>Change the name of an existing category without changing its identity.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.categories.CategoryRepository.delete">
+<span class="sig-name descname"><span class="pre">delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#src.repositories.categories.CategoryRepository.delete" title="Link to this definition">¶</a></dt>
+<dd><p>Remove the record identified by its immutable ID.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Повертає<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Whether a record was deleted.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.categories.CategoryRepository.create">
+<span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name_key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.repositories.categories.CategoryRepository.create" title="Link to this definition">¶</a></dt>
+<dd><p>Store a validated record and return the committed representation.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-src.repositories.transactions">
+<span id="src-repositories-transactions"></span><h3><a class="toc-backref" href="#id23" role="doc-backlink">src.repositories.transactions</a><a class="headerlink" href="#module-src.repositories.transactions" title="Link to this heading">¶</a></h3>
+<p>Store transactions and query them with their category names.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="src.repositories.transactions.TransactionRepository">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.repositories.transactions.</span></span><span class="sig-name descname"><span class="pre">TransactionRepository</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.repositories.transactions.TransactionRepository" title="Link to this definition">¶</a></dt>
+<dd><p>Persist transactions with referential integrity and atomic writes.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.transactions.TransactionRepository.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">database_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#src.repositories.transactions.TransactionRepository.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Bind the repository to a SQLite database file.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.transactions.TransactionRepository.connect">
+<span class="sig-name descname"><span class="pre">connect</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Connection</span></span></span><a class="headerlink" href="#src.repositories.transactions.TransactionRepository.connect" title="Link to this definition">¶</a></dt>
+<dd><p>Open a row-based SQLite connection with foreign keys enabled.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.transactions.TransactionRepository.initialize">
+<span class="sig-name descname"><span class="pre">initialize</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#src.repositories.transactions.TransactionRepository.initialize" title="Link to this definition">¶</a></dt>
+<dd><p>Create the storage table if it does not exist.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.transactions.TransactionRepository.row_to_transaction">
+<em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">row_to_transaction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">row</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Row</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.repositories.transactions.TransactionRepository.row_to_transaction" title="Link to this definition">¶</a></dt>
+<dd><p>Convert a joined transaction row to the API field mapping.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.transactions.TransactionRepository.get_by_id">
+<span class="sig-name descname"><span class="pre">get_by_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transaction_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#src.repositories.transactions.TransactionRepository.get_by_id" title="Link to this definition">¶</a></dt>
+<dd><p>Look up a record by its immutable identifier.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Повертає<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The matching record or None if it is absent.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.transactions.TransactionRepository.create">
+<span class="sig-name descname"><span class="pre">create</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transaction_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">amount</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.repositories.transactions.TransactionRepository.create" title="Link to this definition">¶</a></dt>
+<dd><p>Store a validated record and return the committed representation.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.transactions.TransactionRepository.list_all">
+<span class="sig-name descname"><span class="pre">list_all</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">transaction_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date_from</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date_to</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.repositories.transactions.TransactionRepository.list_all" title="Link to this definition">¶</a></dt>
+<dd><p>Read matching transactions with their category names.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>transaction_type</strong> – Optional type filter.</p></li>
+<li><p><strong>category_id</strong> – Optional category identifier filter.</p></li>
+<li><p><strong>date_from</strong> – Inclusive start date, applied with date_to.</p></li>
+<li><p><strong>date_to</strong> – Inclusive end date, applied with date_from.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Повертає<span class="colon">:</span></dt>
+<dd class="field-even"><p>Rows sorted by date descending and ID ascending.</p>
+</dd>
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>sqlite3.Error</strong> – The read fails.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.transactions.TransactionRepository.list_amounts_by_type">
+<span class="sig-name descname"><span class="pre">list_amounts_by_type</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.repositories.transactions.TransactionRepository.list_amounts_by_type" title="Link to this definition">¶</a></dt>
+<dd><p>Read type and amount pairs for computing unfiltered totals.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.transactions.TransactionRepository.update">
+<span class="sig-name descname"><span class="pre">update</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transaction_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">transaction_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">amount</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#src.repositories.transactions.TransactionRepository.update" title="Link to this definition">¶</a></dt>
+<dd><p>Apply validated changes while preserving the transaction identifier.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.repositories.transactions.TransactionRepository.delete">
+<span class="sig-name descname"><span class="pre">delete</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">transaction_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#src.repositories.transactions.TransactionRepository.delete" title="Link to this definition">¶</a></dt>
+<dd><p>Remove the record identified by its immutable ID.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Повертає<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Whether a record was deleted.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+<section id="id5">
+<h2><a class="toc-backref" href="#id24" role="doc-backlink">Настільний клієнт</a><a class="headerlink" href="#id5" title="Link to this heading">¶</a></h2>
+<section id="module-src.client">
+<span id="src-client"></span><h3><a class="toc-backref" href="#id25" role="doc-backlink">src.client</a><a class="headerlink" href="#module-src.client" title="Link to this heading">¶</a></h3>
+<p>Run the desktop interface against the Personal Finance System REST API.</p>
+</section>
+<section id="module-src.client.api">
+<span id="src-client-api"></span><h3><a class="toc-backref" href="#id26" role="doc-backlink">src.client.api</a><a class="headerlink" href="#module-src.client.api" title="Link to this heading">¶</a></h3>
+<p>Send desktop client requests to the approved REST API.</p>
+<dl class="py exception">
+<dt class="sig sig-object py" id="src.client.api.ApiError">
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.client.api.</span></span><span class="sig-name descname"><span class="pre">ApiError</span></span><a class="headerlink" href="#src.client.api.ApiError" title="Link to this definition">¶</a></dt>
+<dd><p>Report a server rejection or an unavailable REST connection.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="src.client.api.FinanceApi">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.client.api.</span></span><span class="sig-name descname"><span class="pre">FinanceApi</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">transport</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">BaseTransport</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#src.client.api.FinanceApi" title="Link to this definition">¶</a></dt>
+<dd><p>Translate desktop operations into the existing HTTP/JSON contract.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="src.client.api.FinanceApi.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">base_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">transport</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">BaseTransport</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#src.client.api.FinanceApi.__init__" title="Link to this definition">¶</a></dt>
+<dd><p>Bind to the server origin and optionally inject a test transport.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>base_url</strong> – HTTP(S) server origin without the /api prefix.</p></li>
+<li><p><strong>transport</strong> – Optional HTTPX transport, typically for isolated tests.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.client.api.FinanceApi.request">
+<span class="sig-name descname"><span class="pre">request</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resource</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">item_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">payload</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">object</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Any</span></span></span><a class="headerlink" href="#src.client.api.FinanceApi.request" title="Link to this definition">¶</a></dt>
+<dd><p>Send a resource operation and decode its successful response.</p>
+<p>Transaction POST and PATCH send the device’s local ISO date in
+<code class="docutils literal notranslate"><span class="pre">X-Client-Local-Date</span></code>. HTTPX uses a five-second timeout.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>method</strong> – Contract HTTP method, using its uppercase spelling.</p></li>
+<li><p><strong>resource</strong> – Resource path relative to the approved /api prefix.</p></li>
+<li><p><strong>item_id</strong> – Internal identifier for item operations.</p></li>
+<li><p><strong>payload</strong> – Wire-format object for a write operation.</p></li>
+<li><p><strong>params</strong> – Query filters for a list operation.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Повертає<span class="colon">:</span></dt>
+<dd class="field-even"><p>Decoded JSON, or None for a successful delete.</p>
+</dd>
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><a class="reference internal" href="#src.client.api.ApiError" title="src.client.api.ApiError"><strong>ApiError</strong></a> – HTTP failure, transport failure, or invalid response JSON.</p></li>
+<li><p><strong>httpx.InvalidURL</strong> – The configured URL is malformed.</p></li>
+<li><p><strong>TypeError</strong> – The payload contains values that JSON cannot represent.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="src.client.api.FinanceApi.transactions">
+<span class="sig-name descname"><span class="pre">transactions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">filters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#src.client.api.FinanceApi.transactions" title="Link to this definition">¶</a></dt>
+<dd><p>Fetch transactions in the API’s date order.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>filters</strong> – Contract query parameters: type, category_id, date_from,
+date_to and search. Omit values that are None, empty or whitespace-only.</p>
+</dd>
+<dt class="field-even">Повертає<span class="colon">:</span></dt>
+<dd class="field-even"><p>Matching transaction objects, or an empty list.</p>
+</dd>
+<dt class="field-odd">Викликає<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="#src.client.api.ApiError" title="src.client.api.ApiError"><strong>ApiError</strong></a> – The request fails or the server rejects a filter.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="module-src.client.__main__">
+<span id="src-client-main"></span><h3><a class="toc-backref" href="#id27" role="doc-backlink">src.client.__main__</a><a class="headerlink" href="#module-src.client.__main__" title="Link to this heading">¶</a></h3>
+<p>Launch the Ukrainian desktop interface and bind its controls to the REST API.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="src.client.__main__.format_amount">
+<span class="sig-prename descclassname"><span class="pre">src.client.__main__.</span></span><span class="sig-name descname"><span class="pre">format_amount</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#src.client.__main__.format_amount" title="Link to this definition">¶</a></dt>
+<dd><p>Render conventional user input in the API’s two-decimal wire format.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – Amount text, optionally using a decimal comma.</p>
+</dd>
+<dt class="field-even">Повертає<span class="colon">:</span></dt>
+<dd class="field-even"><p>Normalized text for server validation.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="src.client.__main__.main">
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">src.client.__main__.</span></span><span class="sig-name descname"><span class="pre">main</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">page</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Page</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#src.client.__main__.main" title="Link to this definition">¶</a></dt>
+<dd><p>Show transaction and category management with unfiltered totals.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Параметри<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>page</strong> – Flet desktop session receiving the controls and dialogs.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+</section>
+
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="related" role="navigation" aria-label="Related">
+      <h3>Навігація</h3>
+      <ul>
+        <li class="nav-item nav-item-0"><a href="#">Personal Finance System  documentation</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">Personal Finance System  documentation</a></li> 
+      </ul>
+    </div>
+    <div class="footer" role="contentinfo">
+    &#169; Авторські права .
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.2.3.
+    </div>
+  </body>
+</html>
