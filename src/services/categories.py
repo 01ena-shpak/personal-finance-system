@@ -1,15 +1,19 @@
+"""Validate and manage categories."""
+
 import logging
 import sqlite3
 
 from src.repositories.categories import CategoryRepository
 from src.services.errors import DataReadError, DataWriteError
 
-
 LOGGER = logging.getLogger("personal_finance")
 
 
 class CategoryValidationError(Exception):
+    """Report a category field that violates a validation rule."""
+
     def __init__(self, message: str, field: str, rule: str) -> None:
+        """Store the message and the field and rule used in the API error."""
         super().__init__(message)
         self.message = message
         self.field = field
@@ -17,22 +21,32 @@ class CategoryValidationError(Exception):
 
 
 class CategoryConflictError(Exception):
+    """Report a duplicate category name within the same type."""
+
     pass
 
 
 class CategoryNotFoundError(Exception):
+    """Report a category lookup that found no matching identifier."""
+
     pass
 
 
 class CategoryInUseError(Exception):
+    """Report an attempt to delete a referenced category."""
+
     pass
 
 
 class CategoryService:
+    """Enforce category name and deletion rules around persistence."""
+
     def __init__(self, repository: CategoryRepository) -> None:
+        """Bind the service to its persistence dependencies."""
         self.repository = repository
 
     def create(self, name: str, category_type: str) -> dict[str, object]:
+        """Store a validated record and return the committed representation."""
         normalized_name = self.normalize_name(name)
 
         name_key = normalized_name.casefold()
@@ -65,26 +79,33 @@ class CategoryService:
 
     @staticmethod
     def normalize_name(name: str) -> str:
+        """Trim and validate the display name before checking uniqueness.
+
+        :param name: User-supplied category name.
+        :return: The validated name without leading or trailing whitespace.
+        :raises CategoryValidationError: The trimmed name is empty or too long.
+        """
         normalized_name = name.strip()
         if not 1 <= len(normalized_name) <= 50:
             raise CategoryValidationError(
-                "Поле name після видалення крайніх пробілів повинно містити від 1 до 50 символів.",
+                "Поле name після видалення крайніх пробілів "
+                "повинно містити від 1 до 50 символів.",
                 "name",
                 "normalized_length_1_to_50",
             )
         return normalized_name
 
     def list_all(self) -> list[dict[str, object]]:
+        """Return records in the repository's defined order."""
         try:
             categories = self.repository.list_all()
         except sqlite3.Error as exception:
-            raise DataReadError(
-                "Збережені дані неможливо прочитати."
-            ) from exception
+            raise DataReadError("Збережені дані неможливо прочитати.") from exception
         LOGGER.info("categories_listed count=%s", len(categories))
         return categories
 
     def rename(self, category_id: int, name: str) -> dict[str, object]:
+        """Change the name of an existing category without changing its identity."""
         normalized_name = self.normalize_name(name)
         try:
             category = self.repository.get_by_id(category_id)
@@ -119,6 +140,7 @@ class CategoryService:
         return renamed
 
     def delete(self, category_id: int) -> None:
+        """Remove the record identified by its immutable ID."""
         try:
             deleted = self.repository.delete(category_id)
         except sqlite3.IntegrityError as exception:

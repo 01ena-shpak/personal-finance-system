@@ -7,7 +7,6 @@ from fastapi.testclient import TestClient
 
 from src.main import create_app
 
-
 CLIENT_HEADERS = {"X-Client-Local-Date": "2026-10-31"}
 
 

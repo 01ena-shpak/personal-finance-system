@@ -1,13 +1,12 @@
+import sqlite3
 from collections.abc import Iterator
 from pathlib import Path
-import sqlite3
 from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 
 from src.main import create_app
-
 
 CLIENT_DATE = "2026-10-31"
 CLIENT_HEADERS = {"X-Client-Local-Date": CLIENT_DATE}
@@ -336,9 +335,7 @@ def test_create_transaction_rejects_malformed_json(client: TestClient) -> None:
         headers={"Content-Type": "application/json", **CLIENT_HEADERS},
     )
 
-    assert_error_response(
-        response, expected_status=400, expected_code="MALFORMED_JSON"
-    )
+    assert_error_response(response, expected_status=400, expected_code="MALFORMED_JSON")
 
 
 def test_create_transaction_rejects_non_json_content_type(client: TestClient) -> None:
@@ -517,9 +514,7 @@ def test_list_transactions_returns_full_records_sorted_by_date(
     assert [item["date"] for item in body] == sorted(
         (item["date"] for item in body), reverse=True
     )
-    assert {item["id"]: item for item in body} == {
-        item["id"]: item for item in created
-    }
+    assert {item["id"]: item for item in body} == {item["id"]: item for item in created}
 
 
 @pytest.mark.parametrize("filter_kind", ["type", "category", "date", "combined"])
@@ -898,9 +893,7 @@ def test_patch_transaction_updates_only_supplied_fields_and_preserves_id(
 ) -> None:
     """API-P-008; BDD-007; REQ-F-008; AC-008."""
     category = create_category(client, "income")
-    original_body = transaction_body(
-        int(category["id"]), description="Початковий опис"
-    )
+    original_body = transaction_body(int(category["id"]), description="Початковий опис")
     created_response = client.post(
         "/api/transactions", json=original_body, headers=CLIENT_HEADERS
     )
@@ -1251,9 +1244,7 @@ def test_transaction_mutations_persist_after_app_restart() -> None:
                 json={"amount": "125.00"},
                 headers=CLIENT_HEADERS,
             )
-            deleted = first_client.delete(
-                f"/api/transactions/{second.json()['id']}"
-            )
+            deleted = first_client.delete(f"/api/transactions/{second.json()['id']}")
             assert updated.status_code == 200
             assert deleted.status_code == 204
             expected = [updated.json()]
@@ -1323,9 +1314,7 @@ def test_transaction_write_failure_rolls_back_entire_operation(
                 headers=CLIENT_HEADERS,
             )
         else:
-            response = client.delete(
-                f"/api/transactions/{created.json()['id']}"
-            )
+            response = client.delete(f"/api/transactions/{created.json()['id']}")
     finally:
         repository.before_commit = lambda: None
 

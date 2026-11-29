@@ -1,5 +1,7 @@
-from contextlib import asynccontextmanager
+"""Assemble the FastAPI application and translate errors into API responses."""
+
 import logging
+from contextlib import asynccontextmanager
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
@@ -27,7 +29,6 @@ from src.services.transactions import (
     TransactionValidationError,
 )
 
-
 LOGGER = logging.getLogger("personal_finance")
 if not LOGGER.handlers:
     handler = logging.StreamHandler()
@@ -41,6 +42,7 @@ LOG_FORMAT = "%(asctime)s %(levelname)s %(name)s %(message)s"
 
 
 def is_valid_json_content_type(content_type: str) -> bool:
+    """Check whether a request uses a supported JSON media type."""
     parts = [part.strip() for part in content_type.split(";")]
     if not parts or parts[0].lower() != "application/json":
         return False
@@ -61,6 +63,7 @@ def error_response(
     field: str | None = None,
     rule: str | None = None,
 ) -> JSONResponse:
+    """Build the contract error envelope with optional field and rule details."""
     detail: dict[str, str] = {"code": code, "message": message}
     if field is not None and rule is not None:
         detail.update(field=field, rule=rule)
@@ -68,6 +71,7 @@ def error_response(
 
 
 def validation_rule(error_type: str) -> str:
+    """Map a validation error type to its public rule identifier."""
     return {
         "missing": "required",
         "extra_forbidden": "known_field_only",
@@ -80,6 +84,15 @@ def create_app(
     database_path: str | Path = "data/personal_finance.sqlite3",
     log_path: str | Path = "logs/app.log",
 ) -> FastAPI:
+    """Configure routes, services, and startup for an isolated application.
+
+    :param database_path: SQLite file initialized on startup.
+    :type database_path: str or Path
+    :param log_path: Destination for rotating application logs.
+    :type log_path: str or Path
+    :return: Configured application with its own service instances.
+    :rtype: FastAPI
+    """
     category_repository = CategoryRepository(Path(database_path))
     category_service = CategoryService(category_repository)
     transaction_repository = TransactionRepository(Path(database_path))
@@ -119,7 +132,9 @@ def create_app(
 
     @application.middleware("http")
     async def request_logging_and_content_type(request: Request, call_next):
-        LOGGER.info("request_started method=%s path=%s", request.method, request.url.path)
+        LOGGER.info(
+            "request_started method=%s path=%s", request.method, request.url.path
+        )
         if request.method in {"POST", "PATCH"} and request.url.path.startswith(
             ("/api/categories", "/api/transactions")
         ):
@@ -306,6 +321,31 @@ def create_app(
     application.include_router(categories_router, prefix="/api")
     application.include_router(transactions_router, prefix="/api")
     application.include_router(financial_summary_router, prefix="/api")
+
+    generate_openapi = application.openapi
+
+    def contract_openapi():
+        schema = generate_openapi()
+        # Python docstrings are for maintainers. Keep the approved wire
+        # documentation rather than publishing them as schema descriptions.
+        for operations in schema["paths"].values():
+            for operation in operations.values():
+                operation.pop("description", None)
+        for name in (
+            "ApiErrorCode",
+            "CategoryCreate",
+            "CategoryPatch",
+            "CategoryResponse",
+            "ErrorResponse",
+            "FinancialSummaryResponse",
+            "TransactionCreate",
+            "TransactionPatch",
+            "TransactionResponse",
+        ):
+            schema["components"]["schemas"][name].pop("description", None)
+        return schema
+
+    application.openapi = contract_openapi
     return application
 
 
