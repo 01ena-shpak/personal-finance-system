@@ -1,5 +1,13 @@
 __pycache__/
 *.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
 data/
 logs/*.log
+logs/*.log.*
 .category-test-*
+.client-test-*
+docs/sphinx/_build/
+docs/python-reference/.doctrees/
+docs/python-reference/.buildinfo

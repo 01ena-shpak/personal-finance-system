@@ -1,6 +1,7 @@
 # Формальні схеми REST API Personal Finance System
 
-**Статус:** DESIGN FOR MOCK API
+**Статус:** довідка реалізованого REST API
+**Історія:** початковий дизайн для mock API (лабораторна №4).
 **Дата:** 2026-10-31
 **Пов’язані документи:** `docs/api-resource-model.md`, `docs/api-operation-contracts.md`
 
@@ -214,6 +215,8 @@ Read-only response для `GET /api/financial-summary`.
 | `date_to` | `LocalDate` | ні | ні | Передається тільки разом із `date_from`; включна межа. |
 
 Кілька Filter поєднуються через AND. Якщо Date Range задано, `date_from <= date_to`. Повторення одного query parameter або невідомий query parameter відхиляється як `VALIDATION_ERROR`, щоб контракт залишався однозначним.
+
+Після лабораторної №5 до параметрів GET `/api/transactions` також входить `SearchFilter` (`search`). Його схему та приклади помилок визначено в [OpenAPI](../spec/openapi.json), а правила нормалізації — в [адендумі №5](../spec/addendum-lab5.md).
 
 ### 6.2 `ClientLocalDateHeader`
 
